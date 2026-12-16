@@ -47,9 +47,12 @@ php artisan lessons:check-sources  # 出典URLの実在確認（CMD-02、外部�
 
 - 処理の置き場所は [docs/02_architecture.md](docs/02_architecture.md) 3.1 に従う（Controller は薄く、ユースケースは `app/Actions`、復習の計算は `app/Review` の純粋なクラス）
   - `app/Review` の純粋なクラスは DB に触れず、`now()` も呼ばない（今日の日付は引数で受け取る）
-  - 「今その問題に回答してよいか」など DB の状態に依存する判定は FormRequest ではなく Action で行う
+  - 「今その問題に回答してよいか」など DB の状態に依存する判定は FormRequest ではなく Action で行う。受け付けない場合は例外ではなく結果の型で返す（例: `RecordReviewAnswer` は `Recorded` か、理由つきの `Rejected` を返す）
+- 日付は `CarbonImmutable`（`AppServiceProvider` の `Date::use()`）
 - 画面は Blade のみ。JavaScript は、コードのハイライトと、学習記録の画面（SCR-05）のテーブル名・列名のコピー以外に使わない。状態を変える操作は POST → リダイレクト（PRG）
 - 教材の流れ: `content/`（`chapters.yaml` と `chNN/lNN.md`、形式は [docs/04_content-format.md](docs/04_content-format.md)）→ `lessons:import`（CMD-01）が `app/Content` で読み込み・検証・トランザクションで DB に反映。コマンドは入出力のみで、処理は `app/Content` に置く
+- 教材（`content/`）を書くときは [docs/06_content-generation-guide.md](docs/06_content-generation-guide.md) と [docs/07_curriculum.md](docs/07_curriculum.md) に従う
+- 検索（SCR-06）は `app/Search`。日本語を単語に分けられないため全文検索は使わず、ILIKE で候補を絞って PHP で確かめ直す
 - 学習記録の画面（SCR-05）は利用者の SQL を、読み取り専用の接続 `pgsql_reader` で `app/Records` の `ReaderSession` 越しに実行する
 - `EnsureLocalHost` ミドルウェアが Host を `127.0.0.1` / `localhost` に限る
 - 設計書の対応: 画面 `docs/screens/SCR-*.md`・`LAYOUT_common.md`、コマンド `docs/commands/CMD-*.md`、DB `docs/03_database.md`、復習ロジック `docs/05_review-logic.md`、テスト `docs/tests/*_test.md`
@@ -60,3 +63,4 @@ php artisan lessons:check-sources  # 出典URLの実在確認（CMD-02、外部�
 - `RefreshDatabase` を使う。ただし `tests/Environment/` は `migrate:fresh` を実際に実行するため使わない
 - 時刻は `travelTo()` で固定する。復習のデータは `tests/Support/ReviewFixture.php`、教材の取り込みは `tests/Fixtures/content/` と `tests/Support/ContentFixture.php` を使う
 - DB の制約違反を確かめるときは、失敗する処理を `DB::transaction()`（セーブポイント）の中で実行する
+- テスト中は Laravel が CSRF の検証を省くため、419 を確かめるテストでは `tests/Support/EnablesCsrfProtection.php` に差し替える
