@@ -169,9 +169,11 @@ it('LOGIC-T43 引退した問題・復習に登録されていない問題への
 
 it('LOGIC-T44 問題の種別と送信された項目が合わなければ、検証エラーで記録しない', function (string $type, ?string $rating, ?string $choiceKey): void {
     $question = ReviewFixture::due('2026-12-01', type: $type);
+    $statesBefore = ReviewState::query()->get()->toArray();
 
     expect(fn () => answer($question, rating: $rating, choiceKey: $choiceKey))->toThrow(ValidationException::class);
-    expect(ReviewLog::count())->toBe(0);
+    expect(ReviewLog::count())->toBe(0)
+        ->and(ReviewState::query()->get()->toArray())->toBe($statesBefore);
 })->with([
     '想起カードに選択肢' => ['recall', null, 'a'],
     '想起カードに評価なし' => ['recall', null, null],

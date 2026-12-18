@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Lesson;
+use App\Models\LessonProgress;
 use App\View\Components\Icon;
 use App\View\Components\Sidebar;
 use Carbon\CarbonImmutable;
@@ -47,6 +48,9 @@ it('LAYOUT-T01 メニューに、ホーム・カリキュラム・復習・学�
 it('LAYOUT-T02 今いる画面の項目だけが選択中になる', function (string $page, string $current): void {
     $url = match ($page) {
         'lesson' => route('lessons.show', Lesson::factory()->create()),
+        'lesson-read' => route('lessons.read', ['lesson' => $lesson = Lesson::factory()->create(), 'answer' => $lesson->pre_question->answer]),
+        'lesson-recall' => route('lessons.recall', Lesson::factory()->create()),
+        'lesson-completed' => route('lessons.completed', LessonProgress::factory()->create()->lesson_id),
         'lesson-view' => route('lessons.view', ['lesson' => Lesson::factory()->create(), 'q' => 'Laravel']),
         default => route($page),
     };
@@ -58,7 +62,10 @@ it('LAYOUT-T02 今いる画面の項目だけが選択中になる', function (s
 })->with([
     'ホーム' => ['home', 'ホーム'],
     'カリキュラム' => ['curriculum', 'カリキュラム'],
-    'レッスン' => ['lesson', 'カリキュラム'],
+    'レッスン（事前の問い）' => ['lesson', 'カリキュラム'],
+    'レッスン（本文）' => ['lesson-read', 'カリキュラム'],
+    'レッスン（思い出す）' => ['lesson-recall', 'カリキュラム'],
+    'レッスン（完了）' => ['lesson-completed', 'カリキュラム'],
     '復習' => ['review.show', '復習'],
     '学習記録' => ['records', '学習記録'],
     '検索' => ['search', '検索'],

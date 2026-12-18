@@ -68,6 +68,7 @@ it('CMD-01-T01 空のDBに正常な教材を取り込むと、教材どおりに
 
     expect($result['code'])->toBe(0)
         ->and($result['output'])->toContain('教材を取り込みました')
+        ->toContain('章:       追加 2 / 更新 0 / 引退 0 / 復活 0')
         ->toContain('レッスン: 追加 3 / 更新 0 / 変更なし 0 / 引退 0 / 復活 0')
         ->toContain('問題:     追加 15 / 更新 0 / 変更なし 0 / 引退 0 / 復活 0')
         ->not->toContain('WARN');

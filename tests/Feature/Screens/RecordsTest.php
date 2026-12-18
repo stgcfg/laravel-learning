@@ -10,6 +10,7 @@ use Dom\HTMLDocument;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 // docs/tests/SCR-05_test.md
@@ -170,11 +171,16 @@ it('SCR-05-T14 長すぎる SQL は実行しない', function (): void {
 });
 
 it('SCR-05-T15 構文の誤りは PostgreSQL の文言を表示し、接続先の情報は表示しない', function (): void {
-    runSql('SELEC 1')
+    $response = runSql('SELEC 1')
         ->assertSee('syntax error')
         ->assertDontSee('learning_reader')
         ->assertDontSee(config()->string('database.connections.pgsql_reader.password'))
         ->assertDontSee('user_query');
+
+    // ホスト名は画面のリンク（127.0.0.1:8000）にも含まれるため、エラーの表示の部分だけで確かめる
+    $alert = Str::betweenFirst((string) $response->getContent(), '<div role="alert">', '</div>');
+    expect($alert)->toContain('syntax error')
+        ->not->toContain(config()->string('database.connections.pgsql_reader.host'));
 });
 
 it('SCR-05-T16 列名と値をエスケープして表示する', function (): void {
@@ -310,7 +316,8 @@ it('SCR-05-T28 テーブル名・列名・参照先は、クリックでコピ�
     }
 
     expect($copies)->toContain('review_logs', 'answered_on', 'questions.id')
-        ->not->toContain('date', 'varchar');
+        ->not->toContain('date', 'varchar')
+        ->and(implode("\n", $copies))->not->toContain('段階（1〜6）');
 
     $response->assertSee(asset('js/records-copy.js'), false)
         ->assertSee('id="records-copy-status"', false)

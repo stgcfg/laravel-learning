@@ -62,6 +62,7 @@ it('SCR-03-T02 存在しない・引退したレッスンはすべての段階�
     ['GET', 'lessons.recall'],
     ['POST', 'lessons.complete'],
     ['GET', 'lessons.completed'],
+    ['GET', 'lessons.view'],
 ]);
 
 it('SCR-03-T03 事前の問いに正解すると「正解」と解説、本文、対象バージョン、出典が表示される', function (): void {
@@ -222,6 +223,7 @@ it('SCR-03-T16 完了済みのレッスンを読むだけの画面で開くと�
         ->assertSee('なぜコントローラーでnewせずに注入するのか')
         ->assertSee('本文の内容です。')
         ->assertSee('Laravel 13.x')
+        ->assertSee('<a href="https://laravel.com/docs/13.x/container" target="_blank" rel="noopener noreferrer">Service Container</a>', false)
         ->assertDontSee('aria-label="レッスンの段階"', false)
         ->assertDontSee('事前の問い:')
         ->assertDontSee('本文を閉じて思い出す')
