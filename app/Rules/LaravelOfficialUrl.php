@@ -13,8 +13,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 final readonly class LaravelOfficialUrl implements ValidationRule
 {
-    /** ドキュメント: バージョン（13.x / master）の後にページ名があること */
-    private const string DOCS_PATTERN = '#^https://laravel\.com/docs/(\d+\.x|master)/[^\s/\#?]\S*$#';
+    /** ドキュメント: バージョン（13.x / master）の後にページ名があること。ページ名とアンカーの決まりは出典（LaravelDocsUrl）と同じ */
+    private const string DOCS_PATTERN = '#^https://laravel\.com/docs/(\d+\.x|master)/[^\s/\#?]+(\#\S+)?$#';
 
     /** 公式ブログ: 記事のパスがあること */
     private const string BLOG_PATTERN = '#^https://(laravel\.com/blog|blog\.laravel\.com)/[^\s/\#?]\S*$#';

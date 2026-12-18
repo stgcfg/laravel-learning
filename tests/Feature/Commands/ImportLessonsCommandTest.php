@@ -382,7 +382,10 @@ it('CMD-01-T17/T18/T19 出典URLが公式ドキュメントの対象バージョ
     '別ドメイン' => ['https://example.com/docs/13.x/container', 'https://laravel.com/docs/ で始まる'],
     'ドメインの偽装' => ['https://laravel.com.evil.example/docs/13.x/container', 'https://laravel.com/docs/ で始まる'],
     'バージョン不一致' => ['https://laravel.com/docs/12.x/container', 'URLのバージョン（12.x）が laravel_version（13.x）と一致しません'],
-    'ページ名なし' => ['https://laravel.com/docs/13.x/', 'ページ名がありません'],
+    'ページ名なし' => ['https://laravel.com/docs/13.x/', 'ページ名がないか'],
+    '下の階層' => ['https://laravel.com/docs/13.x/container/extra', 'ページ名がないか'],
+    'クエリ' => ['https://laravel.com/docs/13.x/container?x=1', 'ページ名がないか'],
+    '空のアンカー' => ['https://laravel.com/docs/13.x/container#', 'ページ名がないか'],
 ]);
 
 it('CMD-01-T20 laravel_version が「13.x」の形式の文字列でないとエラーになる', function (mixed $version): void {
@@ -605,6 +608,9 @@ it('CMD-01-T40 補足資料のURLが公式の資料でないとエラーにな�
     'ドメインの偽装' => ['https://laravel.com.evil.example/docs/11.x/releases'],
     'ページ名なし' => ['https://laravel.com/docs/11.x/'],
     'ドキュメント・ブログ以外' => ['https://laravel.com/careers'],
+    'ドキュメントの下の階層' => ['https://laravel.com/docs/11.x/releases/extra'],
+    'ドキュメントのクエリ' => ['https://laravel.com/docs/11.x/releases?x=1'],
+    'ドキュメントの空のアンカー' => ['https://laravel.com/docs/11.x/releases#'],
 ]);
 
 it('CMD-01-T41 補足資料だけを修正すると、レッスンが「更新」に数えられ、出典は変わらない', function (): void {

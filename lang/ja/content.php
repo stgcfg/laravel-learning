@@ -52,7 +52,7 @@ return [
     'docs_url' => [
         'prefix' => 'https://laravel.com/docs/ で始まる公式ドキュメントのURLにしてください。',
         'version' => 'URLのバージョン（:actual）が laravel_version（:expected）と一致しません。',
-        'page' => 'ページ名がありません（バージョンのページだけを指しています）。',
+        'page' => 'ページ名がないか、形式が正しくありません（{バージョン}/{ページ}#{アンカー} の形にしてください）。',
     ],
 
     // 補足資料のURL
