@@ -622,3 +622,25 @@ it('CMD-01-T41 補足資料だけを修正すると、レッスンが「更新�
         ->and(LessonSource::where('kind', 'source')->orderBy('id')->get()->toArray())->toBe($sourcesBefore)
         ->and(LessonSource::where('kind', 'reference')->count())->toBe(1);
 });
+
+it('CMD-01-T42 chapter・order・章の number が引用符付きの数字だと、例外で止まらず整数のエラーになる', function (Closure $edit, string $expected): void {
+    $edit($this->content);
+
+    expectValidationError($this->content, [$expected.': 整数で書いてください。']);
+})->with([
+    'chapter' => [fn (ContentFixture $content) => $content->editLesson('ch01/l01.md', function (array $lesson): array {
+        $lesson['chapter'] = '1';
+
+        return $lesson;
+    }), 'chapter'],
+    'order' => [fn (ContentFixture $content) => $content->editLesson('ch01/l01.md', function (array $lesson): array {
+        $lesson['order'] = '1';
+
+        return $lesson;
+    }), 'order'],
+    'chapters.yaml の number' => [fn (ContentFixture $content) => $content->editChapters(function (array $data): array {
+        $data['chapters'][0]['number'] = '1';
+
+        return $data;
+    }), 'chapters.0.number'],
+]);

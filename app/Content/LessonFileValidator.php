@@ -89,7 +89,8 @@ final class LessonFileValidator
         $validator = Validator::make(is_array($data) ? $data : [], [
             'chapters' => ['required', 'list', 'min:1'],
             'chapters.*' => ['array'],
-            'chapters.*.number' => ['required', 'integer', 'between:1,99', 'distinct'],
+            // YAML の引用符付きの数字（"1"）を通さないよう strict にする（docs/04_content-format.md 2章）
+            'chapters.*.number' => ['required', 'integer:strict', 'between:1,99', 'distinct'],
             'chapters.*.title' => ['required', 'string', 'max:100'],
         ], $this->messages(''));
 
@@ -147,8 +148,8 @@ final class LessonFileValidator
 
         $rules = [
             'id' => ['required', 'string', 'regex:/^ch\d{2}-l\d{2}$/'],
-            'chapter' => ['required', 'integer'],
-            'order' => ['required', 'integer'],
+            'chapter' => ['required', 'integer:strict'],
+            'order' => ['required', 'integer:strict'],
             'title' => ['required', 'string', 'max:100'],
             'laravel_version' => ['required', 'string', 'regex:/^\d+\.x$/'],
             'body' => ['required', 'string'],
