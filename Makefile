@@ -5,7 +5,7 @@ BACKUP_DIR ?= $(HOME)/Library/Mobile Documents/com~apple~CloudDocs/laravel-learn
 BACKUP_FILE := $(BACKUP_DIR)/learning-$(shell date +%Y%m%d).dump
 
 .DEFAULT_GOAL := help
-.PHONY: help start up serve serve-dev backup import import-check check
+.PHONY: help start up serve serve-dev backup import import-check check ci
 
 help: ## コマンドの一覧を表示する
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-14s %s\n", $$1, $$2}'
@@ -37,3 +37,9 @@ check: ## 整形チェック・静的解析・テストをすべて実行する
 	composer lint
 	composer analyse
 	composer test
+
+# 脆弱性確認は、CI と同じく vendor/ ではなくコミットする composer.lock を調べる
+ci: ## CI と同じ検査をすべて実行する（脆弱性確認・check・教材の検証。DBの起動が必要）
+	composer audit --locked
+	$(MAKE) check
+	$(MAKE) import-check
