@@ -37,7 +37,8 @@ final readonly class LaravelDocsUrl implements ValidationRule
             return;
         }
 
-        if (preg_match('/^[^\s\/#?]\S*$/', $page) !== 1) {
+        // ページ名は / ? # を含まない。アンカーは1文字以上（CMD-02 が確かめられる形と同じ）
+        if (preg_match('/^[^\s\/#?]+(#\S+)?$/', $page) !== 1) {
             $fail(__('content.docs_url.page'));
         }
     }

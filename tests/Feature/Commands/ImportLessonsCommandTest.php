@@ -68,6 +68,7 @@ it('CMD-01-T01 空のDBに正常な教材を取り込むと、教材どおりに
 
     expect($result['code'])->toBe(0)
         ->and($result['output'])->toContain('教材を取り込みました')
+        ->toContain('章:       追加 2 / 更新 0 / 引退 0 / 復活 0')
         ->toContain('レッスン: 追加 3 / 更新 0 / 変更なし 0 / 引退 0 / 復活 0')
         ->toContain('問題:     追加 15 / 更新 0 / 変更なし 0 / 引退 0 / 復活 0')
         ->not->toContain('WARN');
@@ -382,7 +383,10 @@ it('CMD-01-T17/T18/T19 出典URLが公式ドキュメントの対象バージョ
     '別ドメイン' => ['https://example.com/docs/13.x/container', 'https://laravel.com/docs/ で始まる'],
     'ドメインの偽装' => ['https://laravel.com.evil.example/docs/13.x/container', 'https://laravel.com/docs/ で始まる'],
     'バージョン不一致' => ['https://laravel.com/docs/12.x/container', 'URLのバージョン（12.x）が laravel_version（13.x）と一致しません'],
-    'ページ名なし' => ['https://laravel.com/docs/13.x/', 'ページ名がありません'],
+    'ページ名なし' => ['https://laravel.com/docs/13.x/', 'ページ名がないか'],
+    '下の階層' => ['https://laravel.com/docs/13.x/container/extra', 'ページ名がないか'],
+    'クエリ' => ['https://laravel.com/docs/13.x/container?x=1', 'ページ名がないか'],
+    '空のアンカー' => ['https://laravel.com/docs/13.x/container#', 'ページ名がないか'],
 ]);
 
 it('CMD-01-T20 laravel_version が「13.x」の形式の文字列でないとエラーになる', function (mixed $version): void {
@@ -605,6 +609,9 @@ it('CMD-01-T40 補足資料のURLが公式の資料でないとエラーにな�
     'ドメインの偽装' => ['https://laravel.com.evil.example/docs/11.x/releases'],
     'ページ名なし' => ['https://laravel.com/docs/11.x/'],
     'ドキュメント・ブログ以外' => ['https://laravel.com/careers'],
+    'ドキュメントの下の階層' => ['https://laravel.com/docs/11.x/releases/extra'],
+    'ドキュメントのクエリ' => ['https://laravel.com/docs/11.x/releases?x=1'],
+    'ドキュメントの空のアンカー' => ['https://laravel.com/docs/11.x/releases#'],
 ]);
 
 it('CMD-01-T41 補足資料だけを修正すると、レッスンが「更新」に数えられ、出典は変わらない', function (): void {
@@ -622,3 +629,25 @@ it('CMD-01-T41 補足資料だけを修正すると、レッスンが「更新�
         ->and(LessonSource::where('kind', 'source')->orderBy('id')->get()->toArray())->toBe($sourcesBefore)
         ->and(LessonSource::where('kind', 'reference')->count())->toBe(1);
 });
+
+it('CMD-01-T42 chapter・order・章の number が引用符付きの数字だと、例外で止まらず整数のエラーになる', function (Closure $edit, string $expected): void {
+    $edit($this->content);
+
+    expectValidationError($this->content, [$expected.': 整数で書いてください。']);
+})->with([
+    'chapter' => [fn (ContentFixture $content) => $content->editLesson('ch01/l01.md', function (array $lesson): array {
+        $lesson['chapter'] = '1';
+
+        return $lesson;
+    }), 'chapter'],
+    'order' => [fn (ContentFixture $content) => $content->editLesson('ch01/l01.md', function (array $lesson): array {
+        $lesson['order'] = '1';
+
+        return $lesson;
+    }), 'order'],
+    'chapters.yaml の number' => [fn (ContentFixture $content) => $content->editChapters(function (array $data): array {
+        $data['chapters'][0]['number'] = '1';
+
+        return $data;
+    }), 'chapters.0.number'],
+]);

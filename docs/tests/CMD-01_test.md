@@ -34,7 +34,7 @@
 | CMD-01-T16 | `sources` が空配列 | `sources` |
 | CMD-01-T17 | 出典URLが `https://laravel.com/docs/` 以外（`http://`、別ドメイン、`laravel.com.evil.example`） | `sources.0.url` |
 | CMD-01-T18 | 出典URLのバージョンが laravel_version と不一致（12.x ⇔ 13.x） | `sources.0.url` |
-| CMD-01-T19 | 出典URLがバージョンのみ（`https://laravel.com/docs/13.x/`） | `sources.0.url` |
+| CMD-01-T19 | 出典URLがバージョンのみ（`https://laravel.com/docs/13.x/`）/ ページ名の後に下の階層・クエリ・空のアンカーがある（`container/extra`、`container?x=1`、`container#`） | `sources.0.url` |
 | CMD-01-T20 | `laravel_version` が数値（引用符なしの `13.0`）/ `13` | `laravel_version` |
 | CMD-01-T21 | idとファイル位置の不一致、chapter・order と id の不一致 | `id` / `chapter` / `order` |
 | CMD-01-T22 | 問題idの接頭辞がレッスンidと違う、想起カードに `-q` を付けた | `recall_cards.0.id` / `questions.0.id` |
@@ -52,8 +52,9 @@
 | CMD-01-T37 | レッスンごとに `laravel_version` が異なる（13.x と 12.x） | 警告が表示され、取り込みは成功する |
 | CMD-01-T38 | `references` に他のバージョンのドキュメント（11.x）・公式ブログ | 取り込める。補足資料として `kind = reference` で保存され、出典とは別に順番が振られる |
 | CMD-01-T39 | `references` がない / 空の配列 | 取り込める（任意項目） |
-| CMD-01-T40 | `references` のURLが公式以外（`http://`、別ドメイン、`laravel.com.evil.example`、`laravel.com/docs/11.x/` のようにページ名なし） | `references.0.url` のエラー |
+| CMD-01-T40 | `references` のURLが公式以外（`http://`、別ドメイン、`laravel.com.evil.example`、`laravel.com/docs/11.x/` のようにページ名なし、ドキュメントのページ名の後に下の階層・クエリ・空のアンカーがある） | `references.0.url` のエラー |
 | CMD-01-T41 | 補足資料だけを修正して再取り込み | レッスンが「更新」に数えられ、出典は変わらない |
+| CMD-01-T42 | `chapter`・`order`・`chapters.yaml` の `number` が引用符付きの数字（`"1"`） | 例外で止まらず、`chapter` / `order` / `chapters.0.number` の「整数」のエラー |
 
 ## 3. LessonFileParser（単体）
 

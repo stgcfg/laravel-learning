@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\QuestionType;
 use App\Enums\ReviewMode;
 use App\Enums\ReviewResult;
+use App\Enums\SourceKind;
 use App\Models\Chapter;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
@@ -104,5 +105,6 @@ it('DB-T14 fillable にない属性をまとめて代入すると例外になる
 it('DB-T15 Enum の values() はすべての値を定義順に返す', function (): void {
     expect(QuestionType::values())->toBe(['recall', 'choice', 'code_review'])
         ->and(ReviewMode::values())->toBe(['scheduled', 'practice'])
-        ->and(ReviewResult::values())->toBe(['remembered', 'vague', 'forgot', 'correct', 'incorrect']);
+        ->and(ReviewResult::values())->toBe(['remembered', 'vague', 'forgot', 'correct', 'incorrect'])
+        ->and(SourceKind::values())->toBe(['source', 'reference']);
 });

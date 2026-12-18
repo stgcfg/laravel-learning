@@ -21,6 +21,8 @@
 
 ## 2. ReviewResult → Grade（単体）
 
+テストファイル: `tests/Unit/Enums/ReviewResultTest.php`。
+
 | ID | 条件 | 期待結果 |
 | --- | --- | --- |
 | LOGIC-T08 | 5つの結果（データセット） | remembered・correct → pass、vague → hold、forgot・incorrect → fail |
@@ -39,6 +41,8 @@
 | LOGIC-T14 | (a,2) (b,1) | 1 | a |
 
 ## 4. ChoiceShuffler（単体）
+
+テストファイル: `tests/Unit/Review/ChoiceShufflerTest.php`。
 
 | ID | 条件 | 期待結果 |
 | --- | --- | --- |
@@ -72,6 +76,8 @@
 
 ## 6. CompleteLesson（機能）
 
+テストファイル: `tests/Feature/Actions/CompleteLessonTest.php`。
+
 | ID | 条件 | 期待結果 |
 | --- | --- | --- |
 | LOGIC-T30 | 未完了のレッスン（問題5件）を完了 | `lesson_progress` が作られ、5件の `review_states` が段階1・翌日で作られる。戻り値は登録5件・初回 |
@@ -81,13 +87,13 @@
 
 ## 7. RecordReviewAnswer（機能）
 
-今日 = 2026-12-01。
+テストファイル: `tests/Feature/Review/RecordReviewAnswerTest.php`。今日 = 2026-12-01。
 
 | ID | 条件 | 期待結果 |
 | --- | --- | --- |
 | LOGIC-T34 | 期限が来た想起カード（段階2）に remembered | `review_logs` 1行（scheduled、stage 2→3）。`review_states` が段階3・12-08 |
 | LOGIC-T35 | 期限が来た選択式に正解の key | result = correct、段階+1 |
-| LOGIC-T36 | 期限が来た選択式に不正解の key | result = incorrect、段階1・12-02、`choice_key` が保存される |
+| LOGIC-T36 | 期限が来た AIコードレビュー問題（選択式と同じ採点）に不正解の key | result = incorrect、段階1・12-02、`choice_key` が保存される |
 | LOGIC-T37 | 期限前（12-02）の問題に scheduled で回答 | Rejected。DB変更なし |
 | LOGIC-T38 | 同じ回答を2回連続で実行（二重送信、同じ `last_log_id`） | 2回目は Rejected。`review_logs` は1行 |
 | LOGIC-T39 | 今日 fail の問題に practice で回答 | `review_logs` に practice の行（stage_before/after はNULL）。`review_states` は変更なし |
@@ -97,7 +103,7 @@
 | LOGIC-T41 | 今日 fail していない問題に practice | Rejected |
 | LOGIC-T42 | 今日 fail の問題に scheduled で再送信（戻るボタン） | Rejected（期限前）。練習として記録されない |
 | LOGIC-T43 | 引退した問題、`review_states` がない問題 | Rejected |
-| LOGIC-T44 | 想起カードに choice_key / 選択式に rating / 存在しない key | ValidationException。DB変更なし |
+| LOGIC-T44 | 想起カードに choice_key / 想起カードに評価なし / 選択式に rating / 存在しない key | ValidationException。DB変更なし（`review_logs`・`review_states`） |
 | LOGIC-T45 | 期限切れ（11-25 期限、段階4）に pass | 次回は回答日基準で 12-01 + 30日 = 12-31 |
 | LOGIC-T46 | 12-01 23:59 に期限が 12-01 の問題を表示し、12-02 00:01 に scheduled で回答 | 受け付けられ、12-02 を基準に次回の復習日が決まる |
 | LOGIC-T47 | 12-01 に fail、12-02 00:01 に practice で回答 | Rejected（再出題は当日のみ） |

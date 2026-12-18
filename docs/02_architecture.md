@@ -2,6 +2,7 @@
 
 作成日: 2026-11-16
 ステータス: 確定（2026-11-16）
+更新日: 2026-12-16
 参照: [プロジェクト計画書](00_project-plan.md) / [要件定義書](01_requirements.md)
 
 ## 1. システム構成
@@ -77,6 +78,7 @@ app/
 │   ├── NextQuestionPicker.php                  # 候補から次の1問を選ぶ（純粋なクラス、DB不使用）
 │   ├── ReviewQueue.php                         # DBから候補を集めて NextQuestionPicker に渡す
 │   ├── ReviewItem.php / RemainingCount.php     # 次に出す問題（出題の種類つき）、残り件数
+│   ├── TodayReview.php / TodayReviewStatus.php # 今日の復習の状態と集計（ReviewQueue::summary の戻り値。05_review-logic 4.4）
 │   └── ChoiceShuffler.php                      # 選択肢の決定的シャッフル
 ├── Actions/
 │   ├── CompleteLesson.php / CompleteLessonResult.php      # レッスン完了 + 復習への登録
@@ -85,11 +87,14 @@ app/
 ├── ValueObjects/PreQuestion.php / Choice.php   # lessons.pre_question のキャスト先
 ├── Casts/PreQuestionCast.php                  # PreQuestion ⇔ jsonb
 ├── Rules/LaravelDocsUrl.php                   # 出典URLの検証規則
+├── Rules/LaravelOfficialUrl.php               # 補足資料のURLの検証規則（他のバージョンのドキュメント・公式ブログを許す）
 ├── Enums/
 │   ├── QuestionType.php                        # recall / choice / code_review
 │   ├── ReviewResult.php                        # remembered / vague / forgot / correct / incorrect
 │   ├── Grade.php                               # pass / hold / fail（ReviewResult から変換）
-│   └── ReviewMode.php                          # scheduled / practice
+│   ├── ReviewMode.php                          # scheduled / practice
+│   ├── SourceKind.php                          # source / reference（出典 / 補足資料）
+│   └── Concerns/HasValues.php                  # 値の一覧を返す values()（マイグレーションの CHECK 制約と検証規則で使う）
 ├── Http/
 │   ├── Middleware/EnsureLocalHost.php          # Host が 127.0.0.1 / localhost でなければ 400（6章）
 │   ├── Controllers/                            # HomeController, CurriculumController,
@@ -98,7 +103,7 @@ app/
 ├── Records/                                    # 学習記録（SQL）（SCR-05）
 │   ├── ReaderSession.php                       # 読み取り専用の接続で、トランザクション・時間の上限・接続先の確認・ロールバックを行う
 │   ├── ReadOnlyQueryRunner.php                 # 利用者の SQL を包んで、ReaderSession の中で実行する
-│   ├── QueryResult.php / QueryError.php        # 実行の結果（列名・行・上限を超えたか・時間）、エラー（SQLSTATE・文言）
+│   ├── QueryResult.php / QueryError.php        # 実行の結果（列名・行・上限を超えたか・時間）、エラー（文言・添える説明・実行したか。SQLSTATE は添える説明を選ぶのに使い、持たない）
 │   ├── UnsafeReaderConnection.php / ReaderUnavailable.php  # 接続先がスーパーユーザー・別の DB だった、接続につなげなかった
 │   ├── SchemaReader.php / TableSchema.php / ColumnSchema.php  # テーブルと列の一覧（information_schema・pg_constraint）
 │   └── SampleQueries.php / SampleQuery.php     # サンプルのクエリ（見出しと SQL）
@@ -117,7 +122,7 @@ app/
     └── TypedArray.php                          # 配列（検証済みの教材、DBの行）から型を確かめて値を取り出す
 resources/views/
 ├── layouts/app.blade.php                       # 共通レイアウト（左のメニュー + 本文。docs/screens/LAYOUT_common.md）
-├── components/                                 # lesson-header（レッスンの見出しと段階）、markdown、lesson-sources（対象バージョンと出典）、code-block（コード）、review-question-source（出題中の問題のレッスン）、sidebar（左のメニュー）、icon（アイコン）
+├── components/                                 # lesson-header（レッスンの見出しと段階）、markdown、lesson-sources（対象バージョンと出典）、code-block（コード）、review-question-source（出題中の問題のレッスン）、today-review-status（今日の復習の状態。ホームと復習の完了画面で共用）、sidebar（左のメニュー）、icon（アイコン）
 ├── home.blade.php / curriculum.blade.php / records.blade.php / search.blade.php
 ├── lessons/{pre-question,read,recall,completed,view}.blade.php
 └── review/{question,result,done}.blade.php
@@ -217,7 +222,7 @@ content/
 
 ### 4.2 学習用DBの保護
 
-- アプリ固有の設定は `config/learning.php` にまとめる（`content_path`、`db_protected`）
+- アプリ固有の設定は `config/learning.php` にまとめる（`content_path`、`db_protected`、`docs_source_base`（CMD-02）、`records`（SCR-05 の接続・時間の上限・行数の上限・SQL の長さの上限）、`allowed_hosts`（6章））
 - `.env` に `LEARNING_DB_PROTECTED=true` を設定し、`AppServiceProvider` で `DB::prohibitDestructiveCommands(config('learning.db_protected'))` を呼ぶ。これにより `migrate:fresh`・`migrate:refresh`・`migrate:reset`・`migrate:rollback`・`db:wipe` が学習用DBでは実行できない（Laravel 13.42 のソースで確認済み。テスト ENV-T01 で担保）。`config/learning.php` の既定値は `true` とし、設定漏れでも保護される側に倒す。`migrate`（追加のみ）は実行できる
 - `.env.dev` と `phpunit.xml` では `LEARNING_DB_PROTECTED=false`
 - `docker compose down -v`、`docker volume rm laravel-learning-pgdata`、`docker volume prune -a` を実行しない（外部ボリュームで `down -v` からは守られるが、ボリュームを直接消す操作は防げない）
@@ -230,7 +235,7 @@ content/
 - 復元: `docker compose exec -T db pg_restore -U app -d learning --clean --if-exists < <バックアップファイル>`
 - 頻度: 週1回と、`migrate` の実行前・教材の取り込み前。`make backup` で行い、`make import` は取り込みの前に自動で `make backup` を実行する
 - バックアップ先: リポジトリの外（iCloud Drive など）
-- 手順はREADMEに記載する
+- 手順は本節に記載し、README からは本節を参照する
 
 ### 4.4 読み取り専用の接続（学習記録の SQL）
 

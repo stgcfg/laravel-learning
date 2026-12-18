@@ -21,12 +21,14 @@ it('ENV-T01 学習用DBの保護が有効なとき、記録を消すコマンド
     expect($exitCode)->not->toBe(0);
 })->with(['migrate:fresh', 'migrate:refresh', 'migrate:reset', 'migrate:rollback', 'db:wipe']);
 
-it('ENV-T01 AppServiceProvider が保護の設定値を渡している', function (): void {
-    config(['learning.db_protected' => true]);
+it('ENV-T01 AppServiceProvider が保護の設定値を渡している', function (bool $protected): void {
+    config(['learning.db_protected' => $protected]);
     (new AppServiceProvider(app()))->boot();
 
-    expect(Artisan::call('migrate:fresh', ['--force' => true]))->not->toBe(0);
-});
+    $exitCode = Artisan::call('migrate:fresh', ['--force' => true]);
+
+    expect($exitCode === 0)->toBe(! $protected);
+})->with(['保護あり' => [true], '保護なし' => [false]]);
 
 it('ENV-T02 学習用DBの保護が無効なとき、migrate:fresh を実行できる', function (): void {
     DB::prohibitDestructiveCommands(false);
@@ -46,7 +48,7 @@ it('ENV-T04 学習記録の SQL を実行する読み取り専用の接続も、
     DB::purge('pgsql_reader');
 });
 
-it('アプリのタイムゾーンが Asia/Tokyo で、日付が CarbonImmutable である', function (): void {
+it('ENV-T05 アプリのタイムゾーンが Asia/Tokyo で、日付が CarbonImmutable である', function (): void {
     expect(config('app.timezone'))->toBe('Asia/Tokyo')
         ->and(now())->toBeInstanceOf(CarbonImmutable::class);
 });

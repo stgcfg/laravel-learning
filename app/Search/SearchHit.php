@@ -14,7 +14,7 @@ final readonly class SearchHit
      * @param  HtmlString  $title  キーワードを強調したタイトル
      * @param  int  $count  本文の中でキーワードが現れた数（タイトルだけで一致したときは 0）
      * @param  list<HtmlString>  $snippets  前後を抜き出して強調した文（最大3か所）
-     * @param  string  $url  読むだけの画面の URL（本文で一致したときはテキストフラグメント付き）
+     * @param  string  $url  読むだけの画面の URL（本文で一致したときは末尾に #search-hit を付ける。SCR-06 5章）
      */
     public function __construct(
         public Lesson $lesson,

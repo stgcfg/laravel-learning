@@ -1,4 +1,4 @@
-# よく使うコマンドをまとめる（README の「よく使うコマンド」を参照）
+# よく使うコマンドをまとめる（README の「使い方」を参照）
 # 学習記録を消すコマンド（docker compose down -v、migrate:fresh、config:cache など）は書かない
 
 BACKUP_DIR ?= $(HOME)/Library/Mobile Documents/com~apple~CloudDocs/laravel-learning-backup
