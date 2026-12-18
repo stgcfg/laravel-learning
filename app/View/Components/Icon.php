@@ -23,7 +23,6 @@ final class Icon extends Component
         'book' => '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>',
         // 回る矢印
         'review' => '<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>',
-        // データベース（積み重ねた円柱）
         // 虫めがね
         'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
         // データベース（積み重ねた円柱）
