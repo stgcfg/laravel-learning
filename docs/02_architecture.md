@@ -265,6 +265,7 @@ URL短縮サービスの `ci.yml` を元に、MySQLをPostgreSQL（`postgres:18`
 | 教材の検証 | `php artisan migrate --force && php artisan lessons:import --dry-run`（`DB_DATABASE=testing`。CIの `.env` は保護が有効なため `migrate:fresh` は使えない） |
 
 - 権限は `contents: read` のみ。actions はコミットハッシュで固定する
+- 上の表と同じ検査（依存関係の脆弱性確認・整形チェック・静的解析・テスト・教材の検証）は、ローカルでは `make ci` でまとめて実行できる。PR を作る前に実行する。依存関係の脆弱性確認はコードを変えなくても新しい脆弱性の公開で失敗するため、`make check` には含めない
 - 出典リンクの実在確認（CMD-02）は、外部への通信の失敗を上の結果と混ぜないよう、別のワークフロー（`sources.yml`）にする。`content/**` や確認の仕組みを変えた PR と、週1回の定期実行で動かす（詳細は [CMD-02](commands/CMD-02_lessons-check-sources.md) 6章）
 - Larastanの対象は `app`、`config`、`database`、`routes`、`bootstrap/app.php`
 

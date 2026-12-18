@@ -25,6 +25,7 @@ PHP 8.4 以上（pdo_pgsql）、Composer、Docker（DBの PostgreSQL のみ）�
 composer setup   # 初回のみ。依存関係、.env、DBの起動、マイグレーション
 make start       # DBを起動して、サーバーを起動する → http://127.0.0.1:8000
 make check       # 整形チェック・静的解析・テスト（DBの起動が必要）
+make ci          # CI と同じ検査（脆弱性確認・check・教材の検証）。PR の前に実行する
 make             # コマンドの一覧
 ```
 

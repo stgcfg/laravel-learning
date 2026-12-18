@@ -17,6 +17,7 @@ Laravel学習アプリ（ローカル専用・1人利用）。Laravel 13 / PHP 8
 ```bash
 make up                 # DB（PostgreSQL）を起動。テストの前に必要
 make check              # composer lint → composer analyse → composer test
+make ci                 # CI と同じ検査（composer audit --locked → make check → make import-check）
 composer format         # Pint で整形（lint は pint --test）
 php artisan test --filter='SCR-04-T01'           # 1つのテスト（it() の説明文の先頭がテストID）
 php artisan test tests/Feature/Screens/...Test.php  # 1ファイル
