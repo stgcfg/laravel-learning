@@ -19,8 +19,8 @@
 | SCR-05-T06 | 正常 | 600行を返す SELECT（`generate_series(1, 600)`）と、終わりのない SELECT（`WITH RECURSIVE` で 1, 2, 3… と数え続ける） | どちらも 500 行だけ表示し、上限を超えた旨を表示する。終わりのない SELECT も、時間の上限を待たずにすぐ返る（DB 側で `LIMIT` が効く） |
 | SCR-05-T07 | 正常 | 末尾に `;` がある SQL、末尾が `-- コメント` の SQL | どちらも実行できる |
 | SCR-05-T08 | 正常 | 実行後の画面 | 入力欄に、実行した SQL が入っている |
-| SCR-05-T09 | 守り | `INSERT` / `UPDATE` / `DELETE` / `TRUNCATE` / `DROP TABLE` / `CREATE TABLE` / `SET` / `COMMIT` / `DO` | エラー（包み方による構文エラー）を表示し、テーブルの行数・定義が変わらない |
-| SCR-05-T10 | 守り | 複数の文（`SELECT 1; DELETE FROM review_logs`） | エラーを表示し、行数が変わらない |
+| SCR-05-T09 | 守り | `INSERT` / `UPDATE` / `DELETE` / `TRUNCATE` / `DROP TABLE` / `CREATE TABLE` / `SET` / `COMMIT` / `DO` | エラー（包み方による構文エラー）を表示し、テーブルが消えず、新しいテーブルもできない |
+| SCR-05-T10 | 守り | 複数の文（`SELECT 1; DELETE FROM review_logs`） | エラーを表示し、テーブルが消えない |
 | SCR-05-T11 | 守り | `SELECT pg_read_file('/etc/passwd')` | 権限のエラーを表示する |
 | SCR-05-T12 | 守り | `SELECT current_user, rolsuper FROM pg_roles WHERE rolname = current_user` | `learning_reader`、`false`（スーパーユーザーでない） |
 | SCR-05-T13 | 守り | 時間の上限を短くした設定で `SELECT pg_sleep(1)` | 時間の上限のエラーを表示する |
@@ -37,7 +37,7 @@
 | SCR-05-T29 | 表示 | 実行した時刻 | 時刻を 2026-12-01 09:15:30 に固定して実行すると、成功・エラー（構文の誤り）のどちらでも「09:15:30 に実行しました」が表示される。`sql` なし・長すぎる SQL では表示されない |
 | SCR-05-T30 | 異常 | 読み取り専用の接続のパスワードを誤った設定にして、`sql` なし・ありで表示する | どちらも 200 で、「読み取り専用の接続につなげませんでした。…」を表示する。ユーザー名（`learning_reader`）は表示しない。「に実行しました」は表示しない |
 | SCR-05-T21 | 表示 | `sql` を付けて実行した後の画面 | 結果と一緒に、テーブルと列も表示される |
-| SCR-05-T22 | 守り（権限を直接確かめる） | 包み方を通さず、`pgsql_reader` の接続で直接実行する。読み取り専用のトランザクションの影響を除くため、先に `SET SESSION CHARACTERISTICS AS TRANSACTION READ WRITE` を実行する。`INSERT` / `UPDATE` / `DELETE` / `TRUNCATE` / `CREATE TABLE` / `DROP TABLE` / `COPY (SELECT 1) TO PROGRAM 'true'` / `SELECT pg_read_file('/etc/hostname')` | すべて権限のエラー（SQLSTATE `42501`）になり、テーブルの行数・定義が変わらない |
+| SCR-05-T22 | 守り（権限を直接確かめる） | 包み方を通さず、`pgsql_reader` の接続で直接実行する。読み取り専用のトランザクションの影響を除くため、先に `SET SESSION CHARACTERISTICS AS TRANSACTION READ WRITE` と `SET default_transaction_read_only = off` を実行する。`INSERT` / `UPDATE` / `DELETE` / `TRUNCATE` / `CREATE TABLE` / `DROP TABLE` / `COPY (SELECT 1) TO PROGRAM 'true'` / `SELECT pg_read_file('/etc/hostname')` | すべて権限のエラー（SQLSTATE `42501`）になり、テーブルが消えず、新しいテーブルもできない |
 | SCR-05-T23 | 守り | `pgsql_reader` の設定を `app`（スーパーユーザー）に差し替えて実行する。また、接続先の DB を `postgres` に差し替えて実行する | 利用者の SQL を流さず、「読み取り専用の接続の設定が正しくないため、実行しませんでした。」を表示する |
 | SCR-05-T24 | 異常 | 2行目に構文の誤りがある SQL | 行番号が1つ大きくなる旨の説明を添えて表示する |
 | SCR-05-T25 | 表示 | テーブルと列のたたみ | テーブルごとに `<details>` があり、見出しにテーブル名と列の数（`review_logs（11）`）。学習記録の3テーブルは `open`、教材のテーブル（`chapters` など）は `open` なし |

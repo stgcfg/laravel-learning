@@ -17,7 +17,7 @@ content/
 ```
 
 - 章のフォルダ名は `ch` + 2桁の章番号、レッスンのファイル名は `l` + 2桁の順番 + `.md`
-- 文字コードはUTF-8、改行はLF
+- 文字コードはUTF-8、改行はLF（CRLF は取り込み時に LF として扱う）
 - `content/` 直下の `chapters.yaml` と `chNN/lNN.md` 以外のファイル（`README.md` など）は無視する
 
 ## 2. chapters.yaml
@@ -33,7 +33,7 @@ chapters:
 | 項目 | 必須 | 規則 |
 | --- | --- | --- |
 | `chapters` | ○ | 1件以上の配列 |
-| `number` | ○ | 1〜99の整数。重複不可 |
+| `number` | ○ | 1〜99の整数（引用符付きの `"1"` は不可）。重複不可 |
 | `title` | ○ | 1〜100文字 |
 
 レッスンがまだない章を書いてもよい（カリキュラム画面に「準備中」と表示する）。`chapters.yaml` から消した章は引退させ、カリキュラムに表示しない（レッスンと同じく削除はしない）。その章を指すレッスンファイルが残っている場合は検証エラー。
@@ -120,8 +120,8 @@ questions:
 | 項目 | 必須 | 規則 |
 | --- | --- | --- |
 | `id` | ○ | `^ch\d{2}-l\d{2}$`。ファイルの位置（`chNN/lNN.md`）と一致すること |
-| `chapter` | ○ | 整数。`id` の章番号と一致し、`chapters.yaml` に存在すること |
-| `order` | ○ | 整数。`id` のレッスン番号と一致すること |
+| `chapter` | ○ | 整数（引用符付きの `"3"` は不可）。`id` の章番号と一致し、`chapters.yaml` に存在すること |
+| `order` | ○ | 整数（引用符付きは不可）。`id` のレッスン番号と一致すること |
 | `title` | ○ | 1〜100文字 |
 | `laravel_version` | ○ | 文字列。`^\d+\.x$` |
 | `sources` | ○ | 1件以上の配列。レッスンの内容の根拠 |
@@ -136,7 +136,7 @@ questions:
 | 項目 | 必須 | 規則 |
 | --- | --- | --- |
 | `title` | ○ | 1〜100文字 |
-| `url` | ○ | `https://laravel.com/docs/{laravel_version}/` で始まる（例: `13.x` なら `https://laravel.com/docs/13.x/`）。その後にページ名が1文字以上ある。`#` 以降のアンカーは可 |
+| `url` | ○ | `https://laravel.com/docs/{laravel_version}/` で始まる（例: `13.x` なら `https://laravel.com/docs/13.x/`）。その後にページ名が1文字以上ある（`/`・`?`・`#` を含まない）。`#` 以降のアンカー（1文字以上）は可 |
 
 #### 補足資料（references の各要素）
 
@@ -145,7 +145,7 @@ questions:
 | 項目 | 必須 | 規則 |
 | --- | --- | --- |
 | `title` | ○ | 1〜100文字 |
-| `url` | ○ | `https://` で始まり、次のいずれか。`https://laravel.com/docs/{バージョン}/{ページ}`（バージョンは `^\d+\.x$` または `master`。`laravel_version` と違ってよい）、`https://laravel.com/blog/{記事}`、`https://blog.laravel.com/{記事}` |
+| `url` | ○ | `https://` で始まり、次のいずれか。`https://laravel.com/docs/{バージョン}/{ページ}`（バージョンは `^\d+\.x$` または `master`。`laravel_version` と違ってよい。ページ名とアンカーの決まりは出典と同じ）、`https://laravel.com/blog/{記事}`、`https://blog.laravel.com/{記事}` |
 
 #### 事前の問い（pre_question）
 

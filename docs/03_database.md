@@ -66,7 +66,7 @@ chapters 1─* lessons 1─* lesson_sources
 
 | カラム | 型 | NULL | 制約・既定値 | 説明 |
 | --- | --- | --- | --- | --- |
-| id | integer | × | PK（自動採番） | |
+| id | bigint | × | PK（自動採番。`$table->id()`） | |
 | lesson_id | string(16) | × | FK → lessons.id | |
 | kind | enum（varchar + CHECK） | × | 既定 `source` | `source`（出典: 教材の `sources`）/ `reference`（補足資料: 教材の `references`）（`SourceKind`） |
 | position | integer | × | | 種別ごとの表示順 |
@@ -99,7 +99,7 @@ chapters 1─* lessons 1─* lesson_sources
 
 | カラム | 型 | NULL | 制約・既定値 | 説明 |
 | --- | --- | --- | --- | --- |
-| id | integer | × | PK（自動採番） | |
+| id | bigint | × | PK（自動採番。`$table->id()`） | |
 | question_id | string(24) | × | FK → questions.id | |
 | key | string(1) | × | | 教材に書かれた選択肢の記号（`a`〜`f`） |
 | body | text | × | | 選択肢の文（Markdown） |
@@ -135,13 +135,13 @@ chapters 1─* lessons 1─* lesson_sources
 
 | カラム | 型 | NULL | 制約・既定値 | 説明 |
 | --- | --- | --- | --- | --- |
-| id | integer | × | PK（自動採番） | |
+| id | bigint | × | PK（自動採番。`$table->id()`） | |
 | question_id | string(24) | × | FK → questions.id | |
 | mode | enum（varchar + CHECK） | × | CHECK（列挙値） | `scheduled`（期限による出題）/ `practice`（再出題）（`ReviewMode`） |
 | result | enum（varchar + CHECK） | × | CHECK（列挙値） | `remembered` / `vague` / `forgot` / `correct` / `incorrect`（`ReviewResult`） |
 | choice_key | string(1) | ○ | | 選択式で選んだ選択肢の `key`。想起カードはNULL |
-| stage_before | integer | ○ | | 回答前の段階。練習はNULL |
-| stage_after | integer | ○ | | 回答後の段階。練習はNULL |
+| stage_before | smallint | ○ | | 回答前の段階。練習はNULL |
+| stage_after | smallint | ○ | | 回答後の段階。練習はNULL |
 | answered_at | datetime | × | | 回答日時 |
 | answered_on | date | × | | 回答日（`answered_at` の日付。今日の回答の検索に使う） |
 | created_at / updated_at | datetime | ○ | | |
@@ -165,7 +165,7 @@ chapters 1─* lessons 1─* lesson_sources
 | モデル | 主キー | 主なリレーション・スコープ・キャスト |
 | --- | --- | --- |
 | Chapter | `id`（int、自動採番しない） | `hasMany(Lesson)`。スコープ `active()`（`retired_at IS NULL`） |
-| Lesson | `id`（string、`$incrementing = false`、`$keyType = 'string'`） | `belongsTo(Chapter)`、`hasMany(LessonSource)`、`hasMany(Question)`、`hasOne(LessonProgress)`。スコープ `active()`（`retired_at IS NULL`）、`inCurriculumOrder()`（章番号・順番の昇順）。`Lesson::nextToStudy()` で「次に受講するレッスン」（有効で未完了のうち、章番号・順番が最も前のもの。SCR-01・SCR-03・SCR-04 で共通）を返す。ルートモデル結合では引退したレッスンを見つからない扱い（404）にする。`pre_question` は `PreQuestion` 値オブジェクトへキャスト |
+| Lesson | `id`（string、`$incrementing = false`、`$keyType = 'string'`） | `belongsTo(Chapter)`、`hasMany(LessonSource)` を種別で絞った `sources()`・`references()`（種別を問わない関連は持たない）、`hasMany(Question)`、`hasOne(LessonProgress)`。スコープ `active()`（`retired_at IS NULL`）、`inCurriculumOrder()`（章番号・順番の昇順）。`Lesson::nextToStudy()` で「次に受講するレッスン」（有効で未完了のうち、章番号・順番が最も前のもの。SCR-01・SCR-03・SCR-04 で共通）を返す。ルートモデル結合では引退したレッスンを見つからない扱い（404）にする。`pre_question` は `PreQuestion` 値オブジェクトへキャスト |
 | LessonSource | `id` | `belongsTo(Lesson)`。`kind` は `SourceKind`。`Lesson` には種別ごとのリレーション `sources()`（出典）・`references()`（補足資料）を持たせる |
 | Question | `id`（string） | `belongsTo(Lesson)`、`hasMany(QuestionChoice)`、`hasOne(ReviewState)`、`hasMany(ReviewLog)`。スコープ `active()`（問題とレッスンの両方が引退していない）。`type` は `QuestionType` |
 | QuestionChoice | `id` | `belongsTo(Question)` |
@@ -173,12 +173,12 @@ chapters 1─* lessons 1─* lesson_sources
 | ReviewState | `question_id`（string） | `belongsTo(Question)`。`next_review_on` は `immutable_date` |
 | ReviewLog | `id` | `belongsTo(Question)`。`mode` は `ReviewMode`、`result` は `ReviewResult`、`answered_on` は `immutable_date` |
 
-- 全モデルで `Model::shouldBeStrict()`（遅延ロード・存在しない属性・黙って捨てられる代入を例外にする）を開発・テスト時に有効にする
+- 全モデルで `Model::shouldBeStrict()`（遅延ロード・存在しない属性・黙って捨てられる代入を例外にする）を常に有効にする（`AppServiceProvider`。学習用の環境でも、遅延ロードなどの誤りに気づけるようにする）
 - マスアサインメントは `$fillable` を明示する（`$guarded = []` は使わない）
 - 列挙型（`app/Enums`）は、値の一覧を返す `values(): list<string>` を持つ（マイグレーションの CHECK 制約と、検証規則で使う）
 - `PreQuestion` のキャストはオブジェクトのキャッシュを無効にする（`withoutObjectCaching`）。jsonb はキーの順や空白を正規化して保存するため、キャッシュした値が保存時に書き戻されると、内容が同じでも「変更あり」と判定される。取り込みでは、事前の問いを値で比べて変わったときだけ設定する
 - `PreQuestion`（`app/ValueObjects`）は `Castable` を実装し、`prompt`・`choices`（`Choice` の一覧。`key` と `body`）・`answer`・`explanation` を持つ readonly クラスとする
-- ファクトリは全モデルに用意する。学習記録のファクトリには、テストで使う状態（`ReviewState::due()` / `notDue()`、`ReviewLog::scheduled()` / `practice()` / `failedOn()` など）を用意する
+- ファクトリは全モデルに用意する。学習記録のファクトリには、テストで使う状態（`ReviewState::due()` / `notDue()`、`ReviewLog::scheduled()` / `practice()` / `failedAt()` など）を用意する
 
 ## 6. 読み取り専用のユーザー（learning_reader）
 
@@ -197,7 +197,7 @@ chapters 1─* lessons 1─* lesson_sources
 
 `database/migrations/2026_11_27_000001_create_learning_reader_role.php` で作る。
 
-- PostgreSQL のユーザーは、データベースごとではなく **PostgreSQL 全体で1つ**。学習用・開発用・テスト用のどの DB のマイグレーションでも作ろうとするため、`pg_roles` になければ作る（あれば作らない）
+- PostgreSQL のユーザーは、データベースごとではなく **PostgreSQL 全体で1つ**。学習用・開発用・テスト用のどの DB のマイグレーションでも作ろうとするため、`pg_roles` になければ作り、あれば `ALTER ROLE` で属性とパスワードを上の表にそろえ直す（古い属性やパスワードが残らないようにする）
 - 権限（`GRANT`）と既定の権限（`ALTER DEFAULT PRIVILEGES`）は **データベースごと**。マイグレーションを実行した DB に付ける
 - `down()` では、その DB の権限と既定の権限を取り消す。ユーザーは、ほかの DB で使っているため消さない
 - パスワードはマイグレーションの中で SQL の文字列として組み立てるため、PDO の `quote()` でエスケープする（DDL ではバインドが使えないため）

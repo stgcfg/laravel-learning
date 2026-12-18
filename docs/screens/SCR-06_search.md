@@ -121,4 +121,4 @@ PostgreSQL の全文検索（`tsvector`）は、日本語を単語に分けら�
 | --- | --- |
 | `App\Search\LessonSearcher` | キーワードを分け、DB で候補を絞り、PHP で確かめ直して、結果（`SearchHit` の一覧）を返す |
 | `App\Search\SnippetBuilder` | 本文の文字を作り、キーワードの前後を抜き出し、強調した `HtmlString` を返す。DB を使わない純粋なクラス（単体テストする） |
-| `App\Search\SearchHit` | 1件の結果（レッスン、強調したタイトル、一致した数、抜き出した文の一覧、未受講か、開く URL） |
+| `App\Search\SearchHit` | 1件の結果（レッスン、強調したタイトル、一致した数、抜き出した文の一覧、受講済みか（`completed`）、開く URL） |

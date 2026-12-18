@@ -33,7 +33,7 @@ php artisan lessons:check-sources  # 出典URLの実在確認（CMD-02、外部�
 
 - `main` に直接コミットしない。`main` から作業ブランチ（例: `feature/lessons-import`、`chore/...`、`docs/...`）を切ってコミットし、PRを作成してマージする
 - プッシュとマージは利用者が行う
-- CI: `.github/workflows/ci.yml`（audit・lint・analyse・test）、`sources.yml`（`content/` などの変更時と週1回、出典リンクを確認）
+- CI: `.github/workflows/ci.yml`（audit・lint・analyse・test・教材の検証（`lessons:import --dry-run`））、`sources.yml`（`content/` などの変更時と週1回、出典リンクを確認）
 
 ## 学習用DBを守る
 
